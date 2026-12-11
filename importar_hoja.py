@@ -68,7 +68,8 @@ def normalizar_respuesta(v):
 
 
 MUNICIPIOS = {"cajibio": "Cajibío", "cajibío": "Cajibío", "sotara": "Sotará", "sotará": "Sotará",
-              "purace": "Puracé", "puracé": "Puracé", "timbio": "Timbío", "timbío": "Timbío"}
+              "purace": "Puracé", "puracé": "Puracé", "timbio": "Timbío", "timbío": "Timbío",
+              "popayan": "Popayán", "popayán": "Popayán"}
 
 
 def canon_municipio(v):
