@@ -2,7 +2,7 @@
 """
 Guarda una auditoría BPG ICA (Res. 067449) en la base de consolidación.
 Calcula automáticamente los porcentajes (NA excluidos del denominador) y el
-concepto final según la metodología de la Forma 3-852 V6.
+concepto final según la metodología de la Forma 3-852 V7.
 
 Uso:
   python3 guardar_auditoria.py < archivo.json      (JSON por stdin)
@@ -80,6 +80,20 @@ def hallazgos(detalle, con):
             if fila:
                 nos.append((cid, fila[0], fila[1], fila[2]))
     return sorted(nos, key=lambda x: x[0])
+
+
+def version_forma(con):
+    """Versión de la forma vigente en el catálogo (p. ej. 'V7').
+
+    Se lee del catálogo en lugar de quedar fija en el código: cuando se cargue la
+    siguiente versión de la lista de chequeo, las auditorías nuevas quedan marcadas
+    solas y las anteriores conservan la versión con la que se hicieron.
+    """
+    try:
+        r = con.execute("SELECT version FROM criterios LIMIT 1").fetchone()
+        return r[0] if r and r[0] else "V7"
+    except Exception:
+        return "V7"
 
 
 def main():
@@ -164,14 +178,15 @@ def main():
     else:
         cur = con.execute(
             """INSERT INTO auditorias (predio_id, fecha, concepto, f_cumplidos, f_total, f_pct,
-               my_cumplidos, my_total, my_pct, mn_cumplidos, mn_total, mn_pct, observaciones, fuente)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+               my_cumplidos, my_total, my_pct, mn_cumplidos, mn_total, mn_pct, observaciones, fuente,
+               forma_version)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (
                 pid, fecha, concepto,
                 res["F"]["cumplidos"], res["F"]["total"], res["F"]["pct"],
                 res["My"]["cumplidos"], res["My"]["total"], res["My"]["pct"],
                 res["Mn"]["cumplidos"], res["Mn"]["total"], res["Mn"]["pct"],
-                obs, "bot auditoria",
+                obs, "bot auditoria", version_forma(con),
             ),
         )
         aid = cur.lastrowid
