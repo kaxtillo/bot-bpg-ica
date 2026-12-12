@@ -220,7 +220,7 @@ tbody tr.clic{cursor:pointer} tbody tr.clic:hover{background:#eef6f1}
 </style></head><body>
 <header>
  <div><h1>📊 Dashboard Auditorías BPG ICA</h1>
- <p>Resolución 067449 · Forma 3-852 V6 · <span id="ttlPredios">0</span> predios</p></div>
+ <p>Resolución 067449 · Forma 3-852 V7 · <span id="ttlPredios">0</span> predios</p></div>
  <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
   <div><label style="font-size:12px;opacity:.8;margin-right:6px">Municipio:</label><select id="selMun" class="filtro"></select></div>
   <div class="buscar">
@@ -412,7 +412,7 @@ function planHTML(f){
    +'.nota{font-size:10px;color:#666;margin-top:10px;border-top:1px solid #ccc;padding-top:6px}'
    +'</style></head><body>'
    +'<h1>PLAN DE ACCIÓN — BUENAS PRÁCTICAS GANADERAS</h1>'
-   +'<div class="sub">Resolución ICA 067449 · Forma 3-852 V6 · Lista de verificación para el productor</div>'
+   +'<div class="sub">Resolución ICA 067449 · Forma 3-852 V7 · Lista de verificación para el productor</div>'
    +'<table><tr><th>Predio</th><td>'+e(f.nombre)+'</td><th>Municipio</th><td>'+e(f.municipio||'—')+'</td></tr>'
    +'<tr><th>Vereda</th><td>'+e(f.vereda||'—')+'</td><th>Auditoría</th><td>'+e(f.fecha||'—')+'</td></tr>'
    +'<tr><th>Concepto</th><td colspan="3"><b>'+e(f.concepto)+'</b></td></tr></table>'
@@ -455,7 +455,7 @@ function mostrarFicha(f){
       +'<span class="est '+e(h.estado)+'">'+e(h.estado.replace('_',' '))+'</span></div>';}).join('');
   document.getElementById('ficha').innerHTML=
    '<div class="fhead"><div><h2>'+e(f.nombre)+'</h2>'
-   +'<div class="sub">'+e(f.concepto)+' · auditoría del '+e(f.fecha)+' · Res. ICA 067449 (Forma 3-852 V6)</div></div>'
+   +'<div class="sub">'+e(f.concepto)+' · auditoría del '+e(f.fecha)+' · Res. ICA 067449 (Forma 3-852 V7)</div></div>'
    +'<button class="cerrar" id="btnPlan" title="Descargar el plan de acción como checklist en PDF" style="background:#2E7D32;color:#fff;border-color:#2E7D32;font-weight:600">📄 Plan de acción (PDF)</button>'
    +'<button class="cerrar" id="btnCerrar">✕ Cerrar</button></div>'
    +'<div class="cuerpo">'
