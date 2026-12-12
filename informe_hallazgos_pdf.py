@@ -182,7 +182,7 @@ def construir(d):
              "septiembre", "octubre", "noviembre", "diciembre"]
 
     A("<div class='portada'><h1>Informe de hallazgos e incumplimiento</h1>"
-      "<div class='s'>Buenas Prácticas Ganaderas · Resolución ICA 067449 · Forma 3-852 V6</div>"
+      "<div class='s'>Buenas Prácticas Ganaderas · Resolución ICA 067449 · Forma 3-852 V7</div>"
       "<div class='m'>Calculado sobre el estado actual de " + str(len(d["ultimas"])) +
       " predios (última auditoría de cada uno) · " + f"{hoy.day} de {meses[hoy.month-1]} de {hoy.year}" +
       "</div></div>")
