@@ -68,7 +68,7 @@ ACCIONES = {
             "Inventario de alimentos y materias primas actualizado"),
 }
 GENERICA = ("Documentar y evidenciar el cumplimiento del criterio conforme a la Resolución "
-            "067449 (Forma 3-852 V6), con registro escrito y verificable.",
+            "067449 (Forma 3-852 V7), con registro escrito y verificable.",
             "Productor", 30, "Registro/evidencia documental del criterio")
 
 
@@ -236,7 +236,7 @@ footer{margin-top:26px;padding-top:12px;border-top:1px solid #e3e9e6;font-size:1
 @media(max-width:760px){.cifras,.fases{grid-template-columns:1fr}.hoja{padding:20px}}
 </style></head><body><div class="hoja">
 <header><h1>Plan de Acción — Buenas Prácticas Ganaderas</h1>
-<div class="sub">Resolución ICA 067449 · Forma 3-852 V6 · Preparación para certificación de predio</div></header>
+<div class="sub">Resolución ICA 067449 · Forma 3-852 V7 · Preparación para certificación de predio</div></header>
 <div id="meta"></div><div id="veredicto"></div><div id="avance"></div><div id="cifras"></div>
 <h3>Ruta mínima para alcanzar la certificación</h3><div id="ruta"></div>
 <h3>Plan de acción por hallazgo</h3><div id="acciones"></div>
