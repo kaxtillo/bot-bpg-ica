@@ -83,7 +83,7 @@ def construir(d):
     A("<div class='portada'><div class='b'>DOCUMENTO DE ARQUITECTURA OBJETIVO</div>"
       "<h1>Auditor BPG en operación nacional</h1>"
       "<div class='s'>De prueba de concepto validada a plataforma institucional</div>"
-      "<div class='m'>Buenas Prácticas Ganaderas · Resolución ICA 067449 · Forma 3-852 V6<br>"
+      "<div class='m'>Buenas Prácticas Ganaderas · Resolución ICA 067449 · Forma 3-852 V7<br>"
       + d["fecha"] + " · Documento técnico para revisión de los líderes del proceso</div></div>")
 
     # 1
