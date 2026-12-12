@@ -28,7 +28,12 @@ def crear_tabla(con):
         criterio_id TEXT NOT NULL REFERENCES criterios(id),
         motivo TEXT,
         creado_en TEXT,
+        respuesta TEXT NOT NULL DEFAULT 'NA',
         PRIMARY KEY (predio_id, criterio_id))""")
+    # bases creadas antes de admitir SI/NO
+    if "respuesta" not in [c[1] for c in con.execute("PRAGMA table_info(excepciones)")]:
+        con.execute("ALTER TABLE excepciones ADD COLUMN respuesta TEXT NOT NULL DEFAULT 'NA'")
+        con.commit()
 
 
 def recalcular(con, aid):
@@ -52,10 +57,11 @@ def recalcular(con, aid):
 def aplicar(con, verbose=True):
     """Marca como NA las respuestas de los criterios exceptuados en la última auditoría."""
     crear_tabla(con)
-    excep = con.execute("""SELECT e.predio_id, e.criterio_id, e.motivo, p.nombre
+    excep = con.execute("""SELECT e.predio_id, e.criterio_id, e.motivo, p.nombre,
+                                  COALESCE(e.respuesta,'NA') forzada
                            FROM excepciones e JOIN predios p ON p.id=e.predio_id""").fetchall()
     cambios = 0
-    for pid, cid, motivo, nombre in excep:
+    for pid, cid, motivo, nombre, forzada in excep:
         aud = con.execute("""SELECT id FROM auditorias WHERE predio_id=?
                              ORDER BY fecha DESC, id DESC LIMIT 1""", (pid,)).fetchone()
         if not aud:
@@ -63,16 +69,18 @@ def aplicar(con, verbose=True):
         aid = aud[0]
         actual = con.execute("SELECT respuesta FROM respuestas WHERE auditoria_id=? AND criterio_id=?",
                              (aid, cid)).fetchone()
-        if actual and actual[0] == "NA":
+        if actual and actual[0] == forzada:
             continue
         if actual:
-            con.execute("UPDATE respuestas SET respuesta='NA' WHERE auditoria_id=? AND criterio_id=?", (aid, cid))
+            con.execute("UPDATE respuestas SET respuesta=? WHERE auditoria_id=? AND criterio_id=?",
+                        (forzada, aid, cid))
         else:
-            con.execute("INSERT INTO respuestas (auditoria_id, criterio_id, respuesta) VALUES (?,?,'NA')", (aid, cid))
+            con.execute("INSERT INTO respuestas (auditoria_id, criterio_id, respuesta) VALUES (?,?,?)",
+                        (aid, cid, forzada))
         concepto, calc, pct = recalcular(con, aid)
         cambios += 1
         if verbose:
-            print(f"  ✓ {nombre}: {cid} → NA ({motivo}) · auditoría #{aid} queda {concepto} "
+            print(f"  ✓ {nombre}: {cid} → {forzada} ({motivo}) · auditoría #{aid} queda {concepto} "
                   f"F {calc['F'][0]}/{calc['F'][1]}={pct['F']:.1f}% My {pct['My']:.1f}% Mn {pct['Mn']:.1f}%")
     con.commit()
     if verbose and not cambios:
@@ -84,6 +92,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--marcar", nargs=2, metavar=("PREDIO", "CRITERIO"))
     ap.add_argument("--motivo", default="")
+    ap.add_argument("--como", default="NA", choices=["NA", "SI", "NO"],
+                    help="respuesta que se fuerza en el criterio (por defecto NA)")
     ap.add_argument("--quitar", nargs=2, metavar=("CRITERIO", "PREDIO"))
     ap.add_argument("--aplicar", action="store_true")
     ap.add_argument("--listar", action="store_true")
@@ -93,13 +103,14 @@ def main():
 
     if a.listar or not (a.marcar or a.quitar or a.aplicar):
         print("Excepciones registradas (criterios que no aplican a un predio):")
-        filas = con.execute("""SELECT p.nombre, e.criterio_id, c.nombre, e.motivo, e.creado_en
+        filas = con.execute("""SELECT p.nombre, e.criterio_id, c.nombre, e.motivo, e.creado_en,
+                                      COALESCE(e.respuesta,'NA')
                                FROM excepciones e JOIN predios p ON p.id=e.predio_id
                                LEFT JOIN criterios c ON c.id=e.criterio_id ORDER BY p.nombre""").fetchall()
         if not filas:
             print("  (ninguna)")
-        for n, cid, cn, mot, f in filas:
-            print(f"  {n:<22} {cid:<6} {cn or '':<40} {mot}  [{f}]")
+        for n, cid, cn, mot, f, resp in filas:
+            print(f"  {n:<22} {cid:<6} {(cn or '')[:38]:<38} → {resp:<3} {mot}  [{f}]")
         return 0
 
     if a.marcar:
@@ -109,11 +120,13 @@ def main():
             print("  ✗ no existe el predio", predio); return 1
         if not con.execute("SELECT 1 FROM criterios WHERE id=?", (criterio,)).fetchone():
             print("  ✗ no existe el criterio", criterio); return 1
-        con.execute("""INSERT INTO excepciones (predio_id, criterio_id, motivo, creado_en) VALUES (?,?,?,?)
-                       ON CONFLICT(predio_id, criterio_id) DO UPDATE SET motivo=excluded.motivo""",
-                    (r[0], criterio, a.motivo, date.today().isoformat()))
+        con.execute("""INSERT INTO excepciones (predio_id, criterio_id, motivo, creado_en, respuesta)
+                       VALUES (?,?,?,?,?)
+                       ON CONFLICT(predio_id, criterio_id) DO UPDATE SET motivo=excluded.motivo,
+                         respuesta=excluded.respuesta, creado_en=excluded.creado_en""",
+                    (r[0], criterio, a.motivo, date.today().isoformat(), a.como))
         con.commit()
-        print(f"  ✓ registrada: {predio} · criterio {criterio} no aplica ({a.motivo})")
+        print(f"  ✓ registrada: {predio} · criterio {criterio} → {a.como} ({a.motivo})")
 
     if a.quitar:
         criterio, predio = a.quitar
