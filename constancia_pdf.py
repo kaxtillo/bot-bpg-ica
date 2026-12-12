@@ -126,14 +126,14 @@ def main():
 
     H = []
     A = H.append
-    A("<div class='cab'><div class='ent'>Buenas Prácticas Ganaderas · Resolución ICA 067449 · Forma 3-852 V6</div>"
+    A("<div class='cab'><div class='ent'>Buenas Prácticas Ganaderas · Resolución ICA 067449 · Forma 3-852 V7</div>"
       "<h1>CONSTANCIA DE VERIFICACIÓN</h1>"
       "<div class='sub'>Resultado de la evaluación de criterios de Buenas Prácticas Ganaderas</div></div>")
     A("<div style='text-align:right;font-size:7.6pt;color:#5b6b66;margin:-6px 0 10px'>"
       "Folio de verificación <b>" + folio + "</b> · Registro interno N.º " + str(aud["id"]) + "</div>")
 
     A("<p>Se hace constar que el predio identificado a continuación fue evaluado contra los "
-      "<b>62 criterios</b> establecidos en la Resolución ICA 067449 (Forma 3-852 V6) para la producción "
+      "<b>62 criterios</b> establecidos en la Resolución ICA 067449 (Forma 3-852 V7) para la producción "
       "primaria de leche, y que el resultado registrado en el sistema corresponde a un cumplimiento pleno "
       "de los criterios aplicables.</p>")
 
