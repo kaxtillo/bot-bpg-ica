@@ -96,7 +96,7 @@ def construir_html(datos, municipio, con_contacto):
     return ("<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'>"
             "<title>Listado BPG - " + titulo + "</title>" + CSS + "</head><body>"
             "<h1>LISTADO DE PREDIOS AUDITADOS — BUENAS PRÁCTICAS GANADERAS</h1>"
-            "<div class='sub'>Resolución ICA 067449 · Forma 3-852 V6 · Municipio de " + titulo +
+            "<div class='sub'>Resolución ICA 067449 · Forma 3-852 V7 · Municipio de " + titulo +
             " · Generado el " + hoy + "</div>"
             "<div class='resumen'><b>" + str(len(datos)) + " predios</b> · " + str(cert) +
             " certificables · " + str(apl) + " aplazados · veredas: " + ", ".join(veredas) + "</div>"
