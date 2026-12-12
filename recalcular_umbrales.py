@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Recalcula TODAS las auditorías de la BD con los umbrales oficiales de la
-Forma 3-852 V6 (F = 100%, My ≥ 80%, Mn ≥ 60%) y actualiza concepto y %.
+Forma 3-852 V7 (F = 100%, My ≥ 80%, Mn ≥ 60%) y actualiza concepto y %.
 Usa las respuestas SI/NO/NA almacenadas (NA excluidos del denominador).
 """
 import os
