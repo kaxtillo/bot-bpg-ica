@@ -205,7 +205,7 @@ def informe(d):
     # portada
     A("<div class='portada'><div class='b'>INFORME TÉCNICO DE FUNCIONAMIENTO</div>"
       "<h1>Plataforma de Auditorías BPG</h1>"
-      "<div class='b'>Buenas Prácticas Ganaderas · Resolución ICA 067449 · Forma 3-852 V6</div>"
+      "<div class='b'>Buenas Prácticas Ganaderas · Resolución ICA 067449 · Forma 3-852 V7</div>"
       "<div class='m'>Generado automáticamente desde la base de datos y el sistema en producción · "
       + d["fecha"] + " · " + d["host"] + " · kernel " + d["kernel"] + "</div></div>")
 
