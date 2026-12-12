@@ -190,7 +190,7 @@ def main():
     html = ("<!DOCTYPE html><html lang='es'><head><meta charset='utf-8'>"
             "<title>Informe BPG " + periodo + "</title>" + CSS + "</head><body>"
             "<div class='cab'><h1>INFORME DE PREDIOS EVALUADOS EN BUENAS PRÁCTICAS GANADERAS</h1>"
-            "<div class='sub'>Resolución ICA 067449 · Forma 3-852 V6 · Producción de leche · Departamento del Cauca</div></div>"
+            "<div class='sub'>Resolución ICA 067449 · Forma 3-852 V7 · Producción de leche · Departamento del Cauca</div></div>"
             "<div class='periodo'><b>Periodo del informe:</b> " + periodo
             + " &nbsp;·&nbsp; <b>Emitido:</b> " + hoy
             + " &nbsp;·&nbsp; <b>Fuente:</b> auditorías diligenciadas en el formulario digital (KoboToolbox) y consolidadas en la base de datos</div>"
