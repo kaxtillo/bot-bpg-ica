@@ -222,6 +222,53 @@ def historial(con, predio, criterio):
         print(f"  {k:<16} = {r[k]}")
 
 
+def cerrar_subsanados(con, aplicar=False):
+    """Cierra los hallazgos de visitas anteriores que la auditoría más reciente ya da por SI.
+
+    La tabla `seguimiento` guarda un registro por (auditoría, criterio): al reevaluar un
+    predio quedan abiertos los hallazgos de la visita vieja aunque el criterio ya se haya
+    corregido. Aquí se cierran con la evidencia (número y fecha de la auditoría que lo
+    subsanó). Solo toca hallazgos de auditorías ANTERIORES a la última del predio.
+    """
+    filas = con.execute("""
+        SELECT s.id, p.nombre, s.criterio_id, u.id AS aud_ok, u.fecha AS fecha_ok, c.nombre AS criterio
+        FROM seguimiento s
+        JOIN predios p ON p.id = s.predio_id
+        LEFT JOIN criterios c ON c.id = s.criterio_id
+        JOIN auditorias u ON u.id = (SELECT id FROM auditorias WHERE predio_id = p.id
+                                     ORDER BY fecha DESC, id DESC LIMIT 1)
+        JOIN respuestas r ON r.auditoria_id = u.id AND r.criterio_id = s.criterio_id
+        WHERE s.estado != 'cerrado'
+          AND r.respuesta = 'SI'
+          AND s.auditoria_id != u.id
+        ORDER BY p.nombre, s.criterio_id""").fetchall()
+    print(f"Hallazgos de visitas anteriores ya subsanados: {len(filas)}")
+    for f in filas:
+        print(f"  {f['nombre']:<18} {f['criterio_id']:<6} {str(f['criterio'] or '')[:38]:<38} "
+              f"subsanado en auditoría #{f['aud_ok']} del {f['fecha_ok']}")
+    if not aplicar:
+        print("\n(simulación: usa --aplicar para cerrarlos)")
+        return 0
+    n = 0
+    for f in filas:
+        con.execute("""UPDATE seguimiento SET estado='cerrado', cerrado_en=?, actualizado_en=?,
+                       evidencia=?, notas=COALESCE(notas,'') || ?
+                       WHERE id=?""",
+                    (fecha_hoy(), fecha_hoy(),
+                     f"Auditoría #{f['aud_ok']} del {f['fecha_ok']}",
+                     f" | Cerrado automáticamente: el criterio figura como SI en la auditoría #{f['aud_ok']} del {f['fecha_ok']}.",
+                     f["id"]))
+        n += 1
+    con.commit()
+    print(f"\n  ✓ {n} hallazgo(s) cerrados")
+    return n
+
+
+def fecha_hoy():
+    from datetime import date
+    return date.today().isoformat()
+
+
 def main():
     args = sys.argv[1:]
     if not args:
@@ -230,6 +277,8 @@ def main():
     predio = args[args.index("--predio") + 1] if "--predio" in args else None
     if cmd == "sync":
         sync(con, predio)
+    elif cmd == "cerrar-subsanados":
+        cerrar_subsanados(con, "--aplicar" in args)
     elif cmd == "listar":
         estado = args[args.index("--estado") + 1] if "--estado" in args else None
         listar(con, predio, estado, "--abiertos" in args)
