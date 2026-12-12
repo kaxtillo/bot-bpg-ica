@@ -2,7 +2,7 @@
 """
 Seed de la base de datos de consolidación de auditorías BPG ICA (Res. 067449).
 Crea ~/auditorias_bpg/auditorias_bpg.db con:
-  - criterios  (62 criterios de la Forma 3-852 V6, desde Formato_Auditoria_BPG_62Criterios.xlsx)
+  - criterios  (62 criterios de la Forma 3-852 V7, desde Formato_Auditoria_BPG_62Criterios.xlsx)
   - predios    (predios evaluados)
   - auditorias (resultados consolidados)
   - respuestas (detalle SI/NO/NA por criterio)
@@ -18,7 +18,7 @@ REPO = os.path.expanduser("~/Proyectos/bot-bpg-ica")
 DB_DIR = os.path.expanduser("~/auditorias_bpg")
 DB = os.path.join(DB_DIR, "auditorias_bpg.db")
 
-# ── 62 criterios (Forma 3-852 V6): (id, seccion, nombre, tipo, articulo, pregunta) ──
+# ── 62 criterios (Forma 3-852 V7): (id, seccion, nombre, tipo, articulo, pregunta) ──
 CRITERIOS = [
     ("1.1", 1, "Plan Sanitario", "F", "5.1.1", "¿El predio cuenta con un plan sanitario elaborado y suscrito por un Médico Veterinario o Médico Veterinario Zootecnista con matrícula profesional vigente?"),
     ("1.2", 1, "Certificación de Hatos Libres", "My", "5.1.2", "¿El predio cuenta con certificación oficial vigente que acredite el hato como libre de brucelosis y tuberculosis?"),
