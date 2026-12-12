@@ -84,6 +84,23 @@ _orden = {"F": 1, "My": 2, "Mn": 3}
 for v in hall.values():
     v.sort(key=lambda h: (_orden.get(h["tipo"], 9), [int(x) for x in h["id"].split(".")]))
 
+# ── avance histórico del seguimiento por predio (todas sus visitas) ────────
+#    La ficha mostraba solo los hallazgos de la última visita, así que un predio que
+#    corrigió 9 de 10 criterios aparecía igual que uno que no corrigió nada.
+hist = {}
+for r in con.execute("""
+    SELECT predio_id,
+           COUNT(*) total,
+           SUM(CASE WHEN estado='cerrado'   THEN 1 ELSE 0 END) cerrados,
+           SUM(CASE WHEN estado='en_proceso' THEN 1 ELSE 0 END) en_proceso,
+           SUM(CASE WHEN estado='pendiente' THEN 1 ELSE 0 END) pendientes,
+           SUM(CASE WHEN obligatorio=1 THEN 1 ELSE 0 END) oblig_total,
+           SUM(CASE WHEN obligatorio=1 AND estado='cerrado' THEN 1 ELSE 0 END) oblig_cerrados
+    FROM seguimiento GROUP BY predio_id"""):
+    hist[r["predio_id"]] = {k: int(r[k] or 0) for k in
+                            ("total", "cerrados", "en_proceso", "pendientes",
+                             "oblig_total", "oblig_cerrados")}
+
 def _hash_cedula(valor):
     """Huella SHA-256 de la cédula (sólo los dígitos).
 
@@ -125,6 +142,8 @@ for r in con.execute("""
         "mn": {"cum": r["mn_cumplidos"], "tot": r["mn_total"], "pct": r["mn_pct"]},
         "observaciones": r["observaciones"] or "",
         "hallazgos": hs, "prog": prog,
+        "hist": hist.get(r["id"], {"total": 0, "cerrados": 0, "en_proceso": 0,
+                                   "pendientes": 0, "oblig_total": 0, "oblig_cerrados": 0}),
     })
 
 n_fichas = len(fichas)
@@ -344,6 +363,14 @@ async function buscar(texto){
   mostrarFicha(f);
 }
 /* ── plan de acción en PDF (checklist para el productor) ─────────────────── */
+/* avance histórico: hallazgos de TODAS las visitas del predio */
+function histTxt(f){
+  const h=f.hist, p=f.prog||{};
+  if(!h||!h.total||h.total<=(p.total||0))return '';
+  const pct=Math.round(100*h.cerrados/h.total);
+  return ' · <span style="color:#0B3D2E"><b>avance histórico: '+h.cerrados+' de '+h.total
+    +' cerrados ('+pct+'%)</b>'+(h.pendientes?' · '+h.pendientes+' pendientes':'')+'</span>';
+}
 function planHTML(f){
   const pg=f.prog||{total:0,cerrados:0,en_proceso:0,oblig_total:0,oblig_cerrados:0};
   const pct=pg.total?Math.round(100*pg.cerrados/pg.total):0;
@@ -394,7 +421,7 @@ function planHTML(f){
    +crit('Fundamentales (F)',f.f,100)+crit('Mayores (My)',f.my,80)+crit('Menores (Mn)',f.mn,60)+'</table>'
    +'<div style="font-size:11px;margin-bottom:8px"><b>Avance del plan:</b> '+pg.cerrados+' de '+pg.total
    +' hallazgo(s) cerrados ('+pct+'%) · en proceso: '+pg.en_proceso
-   +' · obligatorios para certificar: '+pg.oblig_cerrados+'/'+pg.oblig_total+'</div>'
+   +' · obligatorios para certificar: '+pg.oblig_cerrados+'/'+pg.oblig_total+histTxt(f)+'</div>'
    +'<h2>Hallazgos y acciones de mejora ('+(f.hallazgos||[]).length+')</h2>'
    +((f.hallazgos||[]).length?items:'<div class="det">Sin hallazgos: todos los criterios aplicables cumplen.</div>')
    +'<div class="firmas"><div>Productor / representante</div><div>Asesor BPG</div><div>Fecha</div></div>'
@@ -440,9 +467,9 @@ function mostrarFicha(f){
    +'<div class="hnota" style="margin:8px 0 2px">🔒 Los datos personales del productor (nombre, identificación y teléfono) no se publican en esta consulta.</div>'
    +'<div class="fcifras">'+cif('f','Fundamentales (F)',100)+cif('my','Mayores (My)',80)+cif('mn','Menores (Mn)',60)+'</div>'
    +'<div class="avance"><b>Avance del plan de acción:</b> '+pg.cerrados+' de '+pg.total+' hallazgo(s) cerrados ('+pctProg+'%)'
-     +' · '+pg.en_proceso+' en proceso · <b>obligatorios para certificar: '+pg.oblig_cerrados+'/'+pg.oblig_total+'</b>'
+     +' · '+pg.en_proceso+' en proceso · <b>obligatorios para certificar: '+pg.oblig_cerrados+'/'+pg.oblig_total+'</b>'+histTxt(f)
      +'<div class="bar"><i style="width:'+pctProg+'%"></i></div></div>'
-   +'<div class="fsec">Hallazgos y seguimiento de mejoras ('+hs.length+')</div>'
+     +'<div class="fsec">Hallazgos y seguimiento de mejoras ('+hs.length+')</div>'
    +(hs.length?bordes:'<div class="hnota">Sin hallazgos: todos los criterios aplicables cumplen.</div>')
    +'</div>';
   document.getElementById('panelFicha').style.display='block';
